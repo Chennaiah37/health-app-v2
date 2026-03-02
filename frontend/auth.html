@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VitalSense — Auth</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════
+   VITALSENSE AUTH v4 — React Edition
+   FIX: Proper scroll architecture
+   - html/body: overflow hidden, height 100vh (viewports only)
+   - #root: flex container, height 100vh
+   - .layout: flex row, height 100vh
+   - .panel-left: fixed height, no scroll
+   - .panel-right: flex:1, height 100vh, overflow-y:scroll
+     ↑ THIS is the only scrollable element
+══════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  background: #020912;
+  color: #cde4f5;
+  font-family: 'DM Sans', sans-serif;
+  /* CRITICAL: body must NOT have overflow:hidden — that was the bug */
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TWO-PANEL LAYOUT ────────────────────────── */
+.vs-layout {
+  display: flex;
+  height: 100%;
+  min-height: 0; /* important for flex children to scroll */
+}
+
+/* LEFT — decorative, never scrolls */
+.vs-left {
+  width: 430px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(160deg, #040c1c 0%, #060f1e 100%);
+  border-right: 1px solid #162b46;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 860px) { .vs-left { display: none; } }
+
+.left-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 25%, rgba(0,240,204,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 80%, rgba(255,61,107,0.05) 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(15,30,52,0.55) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(15,30,52,0.55) 40px);
+}
+.left-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(65px); pointer-events: none;
+  animation: orbf 12s ease-in-out infinite alternate;
+}
+.left-orb1 { width:300px;height:300px; top:-60px;right:-50px; background:rgba(0,240,204,0.06); }
+.left-orb2 { width:260px;height:260px; bottom:-50px;left:-40px; background:rgba(255,61,107,0.04); animation-delay:-7s; }
+@keyframes orbf { from{transform:translate(0,0);} to{transform:translate(16px,12px);} }
+
+.left-inner {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  height: 100%; padding: 42px 38px;
+}
+
+.brand { margin-bottom: 46px; }
+.brand-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 25px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; margin-bottom: 5px;
+}
+.brand-name .hl { color: #00f0cc; text-shadow: 0 0 18px rgba(0,240,204,.35); }
+.brand-tag { font-size: 10px; color: #2a4a68; letter-spacing: .22em; text-transform: uppercase; }
+
+.left-headline {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 38px; font-weight: 700; line-height: 1.06; margin-bottom: 16px;
+}
+.left-headline .hl { color: #00f0cc; }
+
+.left-desc { font-size: 13px; color: #7ba8c4; line-height: 1.9; margin-bottom: 34px; }
+
+/* animated fact card */
+.fact-card {
+  background: rgba(10,20,36,0.9); border: 1px solid #162b46;
+  border-radius: 15px; padding: 20px; position: relative; overflow: hidden;
+  animation: factslide .4s ease;
+}
+.fact-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,240,204,.15), transparent);
+}
+@keyframes factslide { from{opacity:0;transform:translateX(-12px);} to{opacity:1;transform:translateX(0);} }
+.fact-icon { font-size: 24px; margin-bottom: 8px; }
+.fact-stat { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; color:#00f0cc; margin-bottom:4px; }
+.fact-text { font-size: 12px; color: #7ba8c4; line-height: 1.7; }
+
+.fact-dots { display:flex; gap:5px; margin-top:14px; }
+.fdot { width:5px;height:5px;border-radius:50%;background:#162b46;border:none;cursor:pointer;padding:0;transition:all .3s; }
+.fdot.on { width:18px;border-radius:3px;background:#00f0cc;box-shadow:0 0 7px rgba(0,240,204,.4); }
+
+.left-status { margin-top:auto; padding-top:22px; display:flex; flex-direction:column; gap:8px; }
+.st-row { display:flex; align-items:center; gap:9px; font-size:12px; color:#7ba8c4; }
+.st-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+@keyframes stpulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.35;transform:scale(1.6);} }
+
+/* ── RIGHT PANEL — THE SCROLLABLE ONE ───────── */
+.vs-right {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  /* THIS is the only thing that scrolls */
+  overflow-y: scroll;
+  overflow-x: hidden;
+  background: #020912;
+  position: relative;
+}
+
+/* ─── GLOWING CUSTOM SCROLLBAR ─── */
+.vs-right::-webkit-scrollbar {
+  width: 8px;
+}
+.vs-right::-webkit-scrollbar-track {
+  background: #050c1a;
+  border-radius: 4px;
+}
+.vs-right::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00f0cc 0%, #006fa8 100%);
+  border-radius: 4px;
+  border: 1px solid #050c1a;
+  box-shadow: 0 0 10px rgba(0,240,204,.3), inset 0 0 4px rgba(0,0,0,.3);
+}
+.vs-right::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #00ffdb 0%, #0088cc 100%);
+  box-shadow: 0 0 14px rgba(0,240,204,.5);
+}
+/* Firefox */
+.vs-right { scrollbar-width: thin; scrollbar-color: #00f0cc #050c1a; }
+
+.vs-right-inner {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  padding: 52px 24px 80px;
+}
+
+.right-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 45% 35% at 80% 15%, rgba(0,240,204,.025) 0%, transparent 60%),
+    radial-gradient(ellipse 35% 30% at 15% 85%, rgba(255,61,107,.025) 0%, transparent 60%);
+}
+
+/* ── AUTH FORM CARD ────────────────────────── */
+.auth-card {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 420px;
+  animation: cardin .45s cubic-bezier(.4,0,.2,1);
+}
+@keyframes cardin { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+.mobile-brand {
+  display: none; text-align: center;
+  font-family: 'Rajdhani',sans-serif; font-size: 22px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; margin-bottom: 24px;
+}
+.mobile-brand .hl { color: #00f0cc; }
+@media(max-width:860px) { .mobile-brand { display:block; } }
+
+/* tabs */
+.auth-tabs {
+  display: flex; gap: 3px; margin-bottom: 28px;
+  background: #0a1422; border: 1px solid #162b46;
+  border-radius: 12px; padding: 4px;
+}
+.atab {
+  flex: 1; padding: 10px; border-radius: 9px; border: none; cursor: pointer;
+  font-family: 'Rajdhani',sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  background: transparent; color: #2a4a68; transition: all .22s;
+}
+.atab:hover:not(.on) { color: #7ba8c4; }
+.atab.on { background: #00f0cc; color: #000; box-shadow: 0 0 20px rgba(0,240,204,.28); }
+
+/* headings */
+.fh { font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; margin-bottom:5px; }
+.fsub { font-size:13px; color:#7ba8c4; margin-bottom:22px; line-height:1.7; }
+
+/* progress */
+.prog { margin-bottom: 24px; }
+.prog-steps { display:flex; align-items:center; }
+.pstep { display:flex; align-items:center; flex:1; }
+.pcirc {
+  width:28px; height:28px; border-radius:50%;
+  border:2px solid #162b46; background:#0a1422;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700;
+  color:#2a4a68; flex-shrink:0; transition:all .3s;
+}
+.pcirc.act { border-color:#00f0cc; background:rgba(0,240,204,.08); color:#00f0cc; box-shadow:0 0 10px rgba(0,240,204,.22); }
+.pcirc.dn  { border-color:#06d6a0; background:#06d6a0; color:#000; }
+.pline { flex:1; height:2px; background:#162b46; transition:background .4s; }
+.pline.dn { background:linear-gradient(90deg,#06d6a0,#00f0cc); }
+.prog-lbls { display:flex; justify-content:space-between; margin-top:6px; }
+.plbl { font-size:10px; color:#2a4a68; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+.plbl.act { color:#00f0cc; }
+
+/* fields */
+.fg { display:flex; flex-direction:column; gap:6px; margin-bottom:13px; }
+.fg2 { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:13px; }
+.flbl { font-size:10px; font-weight:600; letter-spacing:.17em; text-transform:uppercase; color:#7ba8c4; }
+.fwrap { position:relative; }
+.fi {
+  width:100%; background:#0a1422; border:1px solid #162b46;
+  border-radius:9px; color:#cde4f5;
+  font-family:'DM Sans',sans-serif; font-size:14px;
+  padding:11px 13px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+  -webkit-appearance:none; appearance:none;
+}
+.fi:focus { border-color:#00f0cc; box-shadow:0 0 0 3px rgba(0,240,204,.07), inset 0 0 0 1px rgba(0,240,204,.09); }
+.fi::placeholder { color:#2a4a68; }
+.fi.has-r { padding-right:42px; }
+.fi.err { border-color:rgba(255,61,107,.5); }
+.fi.ok  { border-color:rgba(6,214,160,.4); }
+select.fi { cursor:pointer; }
+select.fi option { background:#0d1b2e; }
+
+.eye-btn {
+  position:absolute; right:11px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer;
+  color:#2a4a68; font-size:16px; padding:3px;
+  transition:color .2s; line-height:1;
+}
+.eye-btn:hover { color:#00f0cc; }
+
+/* password strength */
+.pwm { margin-top:7px; }
+.pw-bars { display:flex; gap:4px; margin-bottom:5px; }
+.pw-bar { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.05); transition:background .3s; }
+.pw-bar.W { background:#ff3d6b; }
+.pw-bar.M { background:#ff8c42; }
+.pw-bar.S { background:#ffd166; }
+.pw-bar.V { background:#06d6a0; }
+.pw-lbl { font-size:11px; font-weight:600; min-height:14px; }
+.pw-lbl.W{color:#ff3d6b;} .pw-lbl.M{color:#ff8c42;} .pw-lbl.S{color:#ffd166;} .pw-lbl.V{color:#06d6a0;}
+.pw-rules { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; margin-top:8px; }
+.pw-rule { display:flex; align-items:center; gap:5px; font-size:11px; color:#2a4a68; transition:color .2s; }
+.pw-rule.pass { color:#06d6a0; }
+.prdot { width:4px; height:4px; border-radius:50%; background:currentColor; flex-shrink:0; }
+
+/* match */
+.match-hint { font-size:11px; font-weight:500; margin-top:4px; }
+.match-hint.ok { color:#06d6a0; } .match-hint.no { color:#ff3d6b; }
+
+/* otp */
+.otp-pill {
+  background:#0a1422; border:1px solid #162b46; border-radius:8px;
+  padding:9px 13px; font-size:13px; color:#7ba8c4; text-align:center; margin-bottom:12px;
+}
+.otp-pill strong { color:#00f0cc; }
+.dev-box {
+  background:rgba(255,209,102,.05); border:1px dashed rgba(255,209,102,.28);
+  border-radius:11px; padding:15px; margin-bottom:12px;
+}
+.dev-ttl { font-family:'Rajdhani',sans-serif; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#ffd166; margin-bottom:8px; }
+.dev-code { font-family:'Courier New',monospace; font-size:32px; font-weight:700; color:#ffd166; letter-spacing:.35em; text-align:center; padding:5px 0 7px; }
+.dev-note { font-size:11px; color:#2a4a68; line-height:1.7; }
+.otp-row { display:flex; gap:8px; justify-content:center; margin:18px 0 6px; }
+.otp-b {
+  width:48px; height:56px; background:#0a1422; border:1px solid #162b46;
+  border-radius:10px; text-align:center;
+  font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700;
+  color:#00f0cc; outline:none; caret-color:transparent;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+}
+.otp-b:focus { border-color:#00f0cc; box-shadow:0 0 0 3px rgba(0,240,204,.1); background:rgba(0,240,204,.03); }
+.otp-b.filled { border-color:rgba(0,240,204,.35); }
+.otp-b.shake { animation:shakex .4s ease; border-color:#ff3d6b; box-shadow:0 0 0 3px rgba(255,61,107,.12); }
+@keyframes shakex {
+  0%,100%{transform:translateX(0);} 20%{transform:translateX(-5px);}
+  40%{transform:translateX(5px);} 60%{transform:translateX(-3px);} 80%{transform:translateX(3px);}
+}
+.timer-row { text-align:center; font-size:12px; color:#2a4a68; margin:7px 0 10px; }
+.timer-row .ct { font-family:'Rajdhani',sans-serif; font-weight:700; color:#00f0cc; }
+.timer-row .ct.red { color:#ff3d6b; }
+.resend-btn {
+  background:none; border:none; cursor:pointer; display:block; margin:0 auto 2px;
+  font-size:13px; color:#00f0cc; text-decoration:underline;
+  font-family:'DM Sans',sans-serif; transition:opacity .2s;
+}
+.resend-btn:disabled { opacity:.3; cursor:not-allowed; }
+
+/* buttons */
+.btn-main {
+  width:100%; padding:13px; border-radius:9px; border:none; cursor:pointer;
+  font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase;
+  background:#00f0cc; color:#000;
+  transition:all .24s; position:relative; overflow:hidden; margin-top:16px;
+}
+.btn-main:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 7px 26px rgba(0,240,204,.33); }
+.btn-main:disabled { background:#008c78; cursor:not-allowed; }
+.btn-ghost {
+  width:100%; padding:11px; border-radius:9px;
+  border:1px solid #162b46; background:transparent;
+  color:#7ba8c4; font-family:'Rajdhani',sans-serif;
+  font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+}
+.btn-ghost:hover { border-color:#00f0cc; color:#00f0cc; }
+.btn-back {
+  display:flex; align-items:center; gap:5px;
+  background:none; border:none; cursor:pointer;
+  font-size:12px; color:#2a4a68; margin-bottom:16px;
+  transition:color .2s; font-family:'DM Sans',sans-serif;
+}
+.btn-back:hover { color:#00f0cc; }
+.shimmer {
+  position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  animation:shim 1s infinite;
+}
+@keyframes shim { from{transform:translateX(-100%);} to{transform:translateX(100%);} }
+
+/* alert */
+.vs-alert {
+  padding:10px 13px; border-radius:8px; font-size:13px;
+  margin-bottom:12px; line-height:1.6; white-space:pre-line;
+  animation:ain .2s ease;
+}
+@keyframes ain { from{opacity:0;transform:translateY(-4px);} to{opacity:1;transform:translateY(0);} }
+.vs-alert.err  { background:rgba(255,61,107,.08);  border:1px solid rgba(255,61,107,.25);  color:#ff9ab5; }
+.vs-alert.ok   { background:rgba(6,214,160,.08);   border:1px solid rgba(6,214,160,.25);   color:#06d6a0; }
+.vs-alert.info { background:rgba(0,240,204,.06);   border:1px solid rgba(0,240,204,.18);   color:#00f0cc; }
+
+/* divider */
+.divider { display:flex; align-items:center; gap:11px; margin:16px 0; }
+.div-line { flex:1; height:1px; background:#0f2035; }
+.div-txt { font-size:10px; color:#2a4a68; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+
+/* success */
+.success-scr { text-align:center; padding:14px 0 6px; }
+.s-icon { font-size:60px; margin-bottom:14px; display:block; animation:pop .5s cubic-bezier(.4,0,.2,1); }
+@keyframes pop { from{transform:scale(0) rotate(-18deg);} to{transform:scale(1) rotate(0);} }
+.s-title { font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700; margin-bottom:7px; }
+.s-sub { font-size:13px; color:#7ba8c4; line-height:1.8; }
+
+/* footer */
+.auth-foot {
+  margin-top:26px; padding-top:16px; border-top:1px solid #0f2035;
+  font-size:11px; color:#2a4a68; text-align:center; line-height:1.8;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+const API = window.location.port === "5000"
+  ? "http://127.0.0.1:5000/api"   // served by Flask
+  : "http://127.0.0.1:5000/api";  // fallback (always Flask)
+
+/* ── DATA ── */
+const FACTS = [
+  { icon:"❤️", stat:"80%",    txt:"of heart disease is preventable through lifestyle changes" },
+  { icon:"🩸", stat:"537M",   txt:"adults worldwide live with diabetes — early detection saves lives" },
+  { icon:"💉", stat:"1.28B",  txt:"people suffer from high blood pressure globally" },
+  { icon:"🧠", stat:"2M+",    txt:"real ICU records trained Bio_ClinicalBERT for medical precision" },
+  { icon:"⚡", stat:"3 sec",  txt:"for VitalSense AI to assess your complete health risk profile" },
+  { icon:"🎯", stat:"4 risks",txt:"detected: heart disease, diabetes, hypertension, obesity" },
+];
+
+const PW_RULES = [
+  { id:"len",   lbl:"8+ characters",       test: p => p.length >= 8 },
+  { id:"up",    lbl:"Uppercase letter",     test: p => /[A-Z]/.test(p) },
+  { id:"lo",    lbl:"Lowercase letter",     test: p => /[a-z]/.test(p) },
+  { id:"num",   lbl:"Number (0–9)",          test: p => /\d/.test(p) },
+  { id:"sp",    lbl:"Special character",    test: p => /[!@#$%^&*()\-_=+\[\]{};':"\\|,.<>/?]/.test(p) },
+  { id:"ns",    lbl:"No spaces",            test: p => p.length > 0 && !/\s/.test(p) },
+];
+
+function pwScore(p) { return PW_RULES.filter(r => r.test(p)).length; }
+function pwInfo(s) {
+  if (s <= 2) return { lbl:"Weak",      cls:"W", fill:1 };
+  if (s <= 3) return { lbl:"Moderate",  cls:"M", fill:2 };
+  if (s <= 4) return { lbl:"Strong",    cls:"S", fill:3 };
+  return             { lbl:"Very Strong", cls:"V", fill:4 };
+}
+
+/* ── TINY COMPONENTS ── */
+function Alrt({ msg, type="err", onClose }) {
+  if (!msg) return null;
+  return (
+    <div className={`vs-alert ${type}`}>
+      {msg}
+      {onClose && (
+        <button onClick={onClose} style={{float:"right",background:"none",border:"none",cursor:"pointer",color:"inherit",fontSize:"15px",marginLeft:"6px",lineHeight:1}}>×</button>
+      )}
+    </div>
+  );
+}
+
+function PwInput({ value, onChange, placeholder, autoComplete }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="fwrap">
+      <input
+        type={show ? "text" : "password"}
+        className="fi has-r"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder || "Password"}
+        autoComplete={autoComplete || "current-password"}
+      />
+      <button type="button" className="eye-btn" tabIndex={-1} onClick={() => setShow(s => !s)}>
+        {show ? "🙈" : "👁"}
+      </button>
+    </div>
+  );
+}
+
+function PwStrength({ pw }) {
+  if (!pw) return null;
+  const score = pwScore(pw);
+  const { lbl, cls, fill } = pwInfo(score);
+  return (
+    <div className="pwm">
+      <div className="pw-bars">
+        {[0,1,2,3].map(i => <div key={i} className={`pw-bar ${i < fill ? cls : ""}`} />)}
+      </div>
+      <div className={`pw-lbl ${cls}`}>{lbl}</div>
+      <div className="pw-rules">
+        {PW_RULES.map(r => (
+          <div key={r.id} className={`pw-rule ${r.test(pw) ? "pass" : ""}`}>
+            <div className="prdot" />{r.lbl}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProgBar({ step }) {
+  const lbls = ["Details", "Verify OTP", "Done"];
+  return (
+    <div className="prog">
+      <div className="prog-steps">
+        {lbls.map((l, i) => (
+          <div key={i} className="pstep">
+            <div className={`pcirc ${i+1 < step ? "dn" : i+1 === step ? "act" : ""}`}>
+              {i+1 < step ? "✓" : i+1}
+            </div>
+            {i < lbls.length - 1 && <div className={`pline ${i+1 < step ? "dn" : ""}`} />}
+          </div>
+        ))}
+      </div>
+      <div className="prog-lbls">
+        {lbls.map((l, i) => (
+          <div key={i} className={`plbl ${i+1 === step ? "act" : ""}`}>{l}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OtpBoxes({ otp, setOtp, shake }) {
+  const refs = Array.from({length:6}, () => useRef(null));
+
+  function handleInput(i, val) {
+    const d = val.replace(/\D/g, "");
+    const next = [...otp];
+    next[i] = d.slice(-1);
+    setOtp(next);
+    if (d && i < 5) refs[i+1].current?.focus();
+  }
+  function handleKey(i, e) {
+    if (e.key === "Backspace" && !otp[i] && i > 0) {
+      const next = [...otp]; next[i-1] = "";
+      setOtp(next); refs[i-1].current?.focus();
+    }
+    if (e.key === "Enter") document.getElementById("otp-verify-btn")?.click();
+  }
+  function handlePaste(e) {
+    e.preventDefault();
+    const txt = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g,"");
+    const next = Array(6).fill("");
+    [...txt].slice(0,6).forEach((ch,j) => next[j] = ch);
+    setOtp(next);
+    refs[Math.min(txt.length, 5)].current?.focus();
+  }
+
+  return (
+    <div className="otp-row">
+      {otp.map((v, i) => (
+        <input
+          key={i} ref={refs[i]}
+          className={`otp-b ${v ? "filled" : ""} ${shake ? "shake" : ""}`}
+          type="text" inputMode="numeric" maxLength={1} value={v}
+          onChange={e => handleInput(i, e.target.value)}
+          onKeyDown={e => handleKey(i, e)}
+          onPaste={handlePaste}
+          autoFocus={i === 0}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Countdown({ seed, onExpire, onAllowResend }) {
+  const [secs, setSecs] = useState(300);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    setSecs(300);
+    clearInterval(ref.current);
+    ref.current = setInterval(() => {
+      setSecs(s => {
+        if (s <= 1) { clearInterval(ref.current); onExpire?.(); return 0; }
+        if (s === 241) onAllowResend?.(); // 60s elapsed
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(ref.current);
+  }, [seed]);
+
+  if (secs === 0) return <div className="timer-row" style={{color:"#ff3d6b"}}>OTP expired — click Resend</div>;
+  const m = Math.floor(secs/60), s = secs%60;
+  return (
+    <div className="timer-row">
+      Expires in <span className={`ct ${secs <= 30 ? "red" : ""}`}>{m}:{String(s).padStart(2,"0")}</span>
+    </div>
+  );
+}
+
+/* ── LEFT PANEL ── */
+function LeftPanel() {
+  const [fi, setFi] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setFi(i => (i+1) % FACTS.length), 4500);
+    return () => clearInterval(t);
+  }, []);
+  const f = FACTS[fi];
+  const statusItems = [
+    { c:"#06d6a0", lbl:"Risk Engine Online", d:0 },
+    { c:"#00f0cc", lbl:"ClinicalBERT Ready", d:.5 },
+    { c:"#ffd166", lbl:"OTP Verification Active", d:1 },
+  ];
+  return (
+    <div className="vs-left">
+      <div className="left-grid" />
+      <div className="left-orb left-orb1" />
+      <div className="left-orb left-orb2" />
+      <div className="left-inner">
+        <div className="brand">
+          <div className="brand-name"><span className="hl">VITAL</span>SENSE</div>
+          <div className="brand-tag">AI Health Risk Intelligence · v4</div>
+        </div>
+        <div className="left-headline">
+          Know your<br/><span className="hl">risks</span><br/>before they do.
+        </div>
+        <div className="left-desc">
+          Bio_ClinicalBERT trained on 2M+ real ICU records.
+          Assess heart disease, diabetes, hypertension &amp; obesity in seconds.
+        </div>
+        <div key={fi} className="fact-card">
+          <div className="fact-icon">{f.icon}</div>
+          <div className="fact-stat">{f.stat}</div>
+          <div className="fact-text">{f.txt}</div>
+        </div>
+        <div className="fact-dots">
+          {FACTS.map((_,i) => <button key={i} className={`fdot ${i===fi?"on":""}`} onClick={()=>setFi(i)} />)}
+        </div>
+        <div className="left-status">
+          {statusItems.map((s,i) => (
+            <div key={i} className="st-row">
+              <div className="st-dot" style={{
+                background:s.c, boxShadow:`0 0 6px ${s.c}`,
+                animation:`stpulse 2s ${s.d}s infinite`
+              }} />
+              {s.lbl}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── SIGN IN ── */
+function SignIn({ onSwitch }) {
+  const [email, setEmail] = useState("");
+  const [pass,  setPass]  = useState("");
+  const [alrt,  setAlrt]  = useState(null);
+  const [load,  setLoad]  = useState(false);
+
+  async function submit() {
+    if (!email || !pass) { setAlrt({ msg:"Please fill in both fields." }); return; }
+    setLoad(true); setAlrt(null);
+    try {
+      const r = await fetch(`${API}/auth/signin`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include",
+        body: JSON.stringify({ email, password: pass })
+      });
+      const d = await r.json();
+      if (d.success) {
+        if (d.token) localStorage.setItem("vs_token", d.token);
+        setAlrt({ msg:`✅ Welcome back, ${d.user.name}!`, type:"ok" });
+        setTimeout(() => { window.location.href = "/index.html"; }, 900);
+      } else {
+        setAlrt({ msg: d.error || "Sign in failed." });
+      }
+    } catch {
+      setAlrt({ msg:"Cannot reach backend. Make sure Flask is running on port 5000." });
+    }
+    setLoad(false);
+  }
+
+  return (
+    <>
+      <div className="fh">Welcome back</div>
+      <div className="fsub">Sign in to your VitalSense account</div>
+      {alrt && <Alrt {...alrt} onClose={() => setAlrt(null)} />}
+      <div className="fg">
+        <label className="flbl">Email Address</label>
+        <input className="fi" type="email" placeholder="your@gmail.com"
+          value={email} onChange={e => setEmail(e.target.value)} autoComplete="email"
+          onKeyDown={e => e.key==="Enter" && submit()} />
+      </div>
+      <div className="fg">
+        <label className="flbl">Password</label>
+        <PwInput value={pass} onChange={setPass} />
+      </div>
+      <button className="btn-main" disabled={load} onClick={submit}>
+        {load && <span className="shimmer" />}
+        {load ? "Signing in..." : "Sign In →"}
+      </button>
+      <div className="divider">
+        <div className="div-line" />
+        <span className="div-txt">New to VitalSense?</span>
+        <div className="div-line" />
+      </div>
+      <button className="btn-ghost" onClick={onSwitch}>Create Free Account</button>
+    </>
+  );
+}
+
+/* ── SIGNUP STEP 1 ── */
+function Step1({ onNext }) {
+  const [name,   setName]   = useState("");
+  const [email,  setEmail]  = useState("");
+  const [age,    setAge]    = useState("");
+  const [gender, setGender] = useState("male");
+  const [pass,   setPass]   = useState("");
+  const [pass2,  setPass2]  = useState("");
+  const [alrt,   setAlrt]   = useState(null);
+  const [load,   setLoad]   = useState(false);
+
+  const match   = pass2.length > 0 && pass === pass2;
+  const noMatch = pass2.length > 0 && pass !== pass2;
+
+  async function submit() {
+    setAlrt(null);
+    if (!name || !email || !pass) { setAlrt({ msg:"Name, email and password are required." }); return; }
+    if (!/\S+@\S+\.\S+/.test(email)) { setAlrt({ msg:"Please enter a valid email address." }); return; }
+    if (pass !== pass2) { setAlrt({ msg:"Passwords do not match." }); return; }
+    if (pwScore(pass) < 5) { setAlrt({ msg:"Please strengthen your password — check all the rules below." }); return; }
+    setLoad(true);
+    try {
+      const r = await fetch(`${API}/auth/signup`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include",
+        body: JSON.stringify({ name, email, password: pass, age, gender })
+      });
+      const d = await r.json();
+      if (d.success) {
+        onNext({ email, name, devOtp: d.dev_otp || null, ttl: d.ttl || 300 });
+      } else {
+        const msg = d.errors?.length
+          ? "Password issues:\n• " + d.errors.join("\n• ")
+          : (d.error || "Signup failed.");
+        setAlrt({ msg });
+      }
+    } catch {
+      setAlrt({ msg:"Cannot reach backend. Make sure Flask is running on port 5000." });
+    }
+    setLoad(false);
+  }
+
+  return (
+    <>
+      <ProgBar step={1} />
+      <div className="fh">Create account</div>
+      <div className="fsub">Join VitalSense — free forever</div>
+      {alrt && <Alrt {...alrt} onClose={() => setAlrt(null)} />}
+
+      <div className="fg">
+        <label className="flbl">Full Name</label>
+        <input className="fi" type="text" placeholder="e.g. Alex Mercer"
+          value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
+      </div>
+      <div className="fg">
+        <label className="flbl">Email Address</label>
+        <input className={`fi ${email && !/\S+@\S+/.test(email) ? "err" : ""}`}
+          type="email" placeholder="your@gmail.com"
+          value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
+      </div>
+      <div className="fg2">
+        <div className="fg" style={{margin:0}}>
+          <label className="flbl">Age</label>
+          <input className="fi" type="number" placeholder="25" min="10" max="110"
+            value={age} onChange={e => setAge(e.target.value)} />
+        </div>
+        <div className="fg" style={{margin:0}}>
+          <label className="flbl">Gender</label>
+          <select className="fi" value={gender} onChange={e => setGender(e.target.value)}>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div className="fg">
+        <label className="flbl">Password</label>
+        <PwInput value={pass} onChange={setPass} placeholder="Create a strong password" autoComplete="new-password" />
+        <PwStrength pw={pass} />
+      </div>
+      <div className="fg">
+        <label className="flbl">Confirm Password</label>
+        <PwInput value={pass2} onChange={setPass2} placeholder="Repeat password" autoComplete="new-password" />
+        {pass2.length > 0 && (
+          <div className={`match-hint ${match ? "ok" : "no"}`}>
+            {match ? "✓ Passwords match" : "✗ Passwords do not match"}
+          </div>
+        )}
+      </div>
+
+      <button className="btn-main" disabled={load} onClick={submit}>
+        {load && <span className="shimmer" />}
+        {load ? "Sending OTP..." : "Continue — Send OTP →"}
+      </button>
+    </>
+  );
+}
+
+/* ── SIGNUP STEP 2 ── */
+function Step2({ email, devOtp, onBack, onSuccess }) {
+  const [otp,      setOtp]      = useState(Array(6).fill(""));
+  const [shake,    setShake]    = useState(false);
+  const [canResend,setCanResend] = useState(false);
+  const [devCode,  setDevCode]  = useState(devOtp);
+  const [cdSeed,   setCdSeed]   = useState(0);
+  const [alrt,     setAlrt]     = useState(null);
+  const [load,     setLoad]     = useState(false);
+
+  async function verify() {
+    const code = otp.join("");
+    if (code.length < 6) { setAlrt({ msg:"Please enter all 6 digits." }); return; }
+    setLoad(true); setAlrt(null);
+    try {
+      const r = await fetch(`${API}/auth/verify-otp`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include",
+        body: JSON.stringify({ email, otp: code })
+      });
+      const d = await r.json();
+      if (d.success) {
+        if (d.token) localStorage.setItem("vs_token", d.token);
+        onSuccess();
+      } else {
+        setShake(true);
+        setTimeout(() => { setShake(false); setOtp(Array(6).fill("")); }, 500);
+        setAlrt({ msg: d.error || "Invalid OTP." });
+      }
+    } catch {
+      setAlrt({ msg:"Cannot reach backend." });
+    }
+    setLoad(false);
+  }
+
+  async function resend() {
+    setCanResend(false);
+    try {
+      const r = await fetch(`${API}/auth/resend-otp`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include",
+        body: JSON.stringify({ email })
+      });
+      const d = await r.json();
+      if (d.success) {
+        setOtp(Array(6).fill(""));
+        setDevCode(d.dev_otp || null);
+        setCdSeed(s => s + 1);
+        setAlrt({ msg:"New OTP sent! Check your inbox.", type:"ok" });
+      } else {
+        setAlrt({ msg: d.error || "Could not resend OTP." });
+        setCanResend(true);
+      }
+    } catch {
+      setAlrt({ msg:"Cannot reach backend." });
+      setCanResend(true);
+    }
+  }
+
+  return (
+    <>
+      <ProgBar step={2} />
+      <button className="btn-back" onClick={onBack}>← Back to details</button>
+      {alrt && <Alrt {...alrt} onClose={() => setAlrt(null)} />}
+
+      <div className="otp-pill">OTP sent to <strong>{email}</strong></div>
+
+      {devCode && (
+        <div className="dev-box">
+          <div className="dev-ttl">🛠 Dev Mode — Gmail not configured</div>
+          <div className="dev-code">{devCode}</div>
+          <div className="dev-note">
+            Set <strong style={{color:"#cde4f5"}}>GMAIL_USER</strong> and{" "}
+            <strong style={{color:"#cde4f5"}}>GMAIL_PASS</strong> in your environment to send real emails.
+          </div>
+        </div>
+      )}
+
+      <p style={{fontSize:"13px",color:"#7ba8c4",textAlign:"center",lineHeight:1.7}}>
+        Enter the 6-digit code from your inbox.<br/>
+        <span style={{fontSize:"12px",color:"#2a4a68"}}>Valid 5 min · Max 5 attempts</span>
+      </p>
+
+      <OtpBoxes otp={otp} setOtp={setOtp} shake={shake} />
+
+      <Countdown
+        seed={cdSeed}
+        onExpire={() => setAlrt({ msg:"OTP expired. Please click Resend OTP." })}
+        onAllowResend={() => setCanResend(true)}
+      />
+      <button className="resend-btn" disabled={!canResend} onClick={resend}>
+        Resend OTP
+      </button>
+
+      <button id="otp-verify-btn" className="btn-main"
+        disabled={load || otp.join("").length < 6} onClick={verify}>
+        {load && <span className="shimmer" />}
+        {load ? "Verifying..." : "✓  Verify & Create Account"}
+      </button>
+    </>
+  );
+}
+
+/* ── SIGNUP STEP 3 ── */
+function Step3({ name }) {
+  return (
+    <div className="success-scr">
+      <span className="s-icon">🎉</span>
+      <div className="s-title">You're in!</div>
+      <div className="s-sub">
+        Welcome to VitalSense,{" "}
+        <strong style={{color:"#00f0cc"}}>{name || "friend"}</strong>.<br/>
+        Account verified and ready to go.
+      </div>
+      <button className="btn-main" style={{marginTop:"22px"}}
+        onClick={() => { window.location.href = "/index.html"; }}>
+        Go to Dashboard →
+      </button>
+    </div>
+  );
+}
+
+/* ── SIGNUP WRAPPER ── */
+function SignUp({ onSwitchToSignin }) {
+  const [step,    setStep]    = useState(1);
+  const [stepData,setStepData] = useState({});
+
+  if (step === 3) return <Step3 name={stepData.name} />;
+
+  if (step === 2) return (
+    <Step2
+      email={stepData.email}
+      devOtp={stepData.devOtp}
+      onBack={() => setStep(1)}
+      onSuccess={() => setStep(3)}
+    />
+  );
+
+  return (
+    <Step1
+      onNext={data => { setStepData(data); setStep(2); }}
+    />
+  );
+}
+
+/* ── ROOT APP ── */
+function App() {
+  const [mode, setMode]   = useState("signin");
+  const [suKey, setSuKey] = useState(0);
+
+  useEffect(() => {
+    const tok = localStorage.getItem("vs_token");
+    if (!tok) return;  // no token stored, stay on auth page
+    fetch(`${API}/auth/me`, {
+      headers: tok ? { "Authorization": "Bearer " + tok } : {}
+    })
+      .then(r => r.json())
+      .then(d => { if (d.authenticated) window.location.href = "/index.html"; })
+      .catch(() => {});
+  }, []);
+
+  function switchTo(m) {
+    setMode(m);
+    if (m === "signup") setSuKey(k => k + 1);
+  }
+
+  return (
+    <div className="vs-layout">
+      <LeftPanel />
+
+      {/* ── RIGHT: the scrollable panel ── */}
+      <div className="vs-right">
+        <div className="right-bg" />
+        <div className="vs-right-inner">
+          <div className="auth-card">
+
+            {/* mobile logo */}
+            <div className="mobile-brand"><span className="hl">VITAL</span>SENSE</div>
+
+            {/* tabs */}
+            <div className="auth-tabs">
+              <button className={`atab ${mode==="signin" ? "on" : ""}`} onClick={() => switchTo("signin")}>
+                Sign In
+              </button>
+              <button className={`atab ${mode==="signup" ? "on" : ""}`} onClick={() => switchTo("signup")}>
+                Sign Up
+              </button>
+            </div>
+
+            {mode === "signin"
+              ? <SignIn onSwitch={() => switchTo("signup")} />
+              : <SignUp key={suKey} />
+            }
+
+            <div className="auth-foot">
+              ⚕ VitalSense · AI Health Risk Intelligence<br/>
+              Data stored locally · Never shared with third parties
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VitalSense — AI Health Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#03070f; --bg2:#070e1a; --surface:#0b1525; --card:#0e1c30;
+  --border:#152338; --border2:#1e3554;
+  --cyan:#00f5d4; --cyan-dim:rgba(0,245,212,0.12); --cyan-glow:rgba(0,245,212,0.25);
+  --red:#ff3d6b; --red-dim:rgba(255,61,107,0.12);
+  --orange:#ff8c42; --yellow:#ffd166; --green:#06d6a0; --blue:#118ab2; --purple:#7b5ea7;
+  --text:#d6eaf8; --text2:#8eafc4; --muted:#3d6080;
+  --font-h:'Rajdhani',sans-serif; --font-b:'Outfit',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(0,245,212,0.04) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 90% 80%,rgba(255,61,107,0.04) 0%,transparent 60%),
+  repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(21,35,56,0.4) 39px,rgba(21,35,56,0.4) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(21,35,56,0.4) 39px,rgba(21,35,56,0.4) 40px);
+  pointer-events:none;}
+
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 80px;}
+
+/* HEADER */
+header{padding:28px 0 0;margin-bottom:36px;}
+.header-inner{display:flex;align-items:flex-start;justify-content:space-between;
+  padding-bottom:24px;border-bottom:1px solid var(--border2);position:relative;}
+.header-inner::after{content:'';position:absolute;bottom:-1px;left:0;
+  width:120px;height:2px;background:var(--cyan);box-shadow:0 0 12px var(--cyan-glow);}
+.logo{font-family:var(--font-h);font-size:30px;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;line-height:1;margin-bottom:4px;}
+.logo .vs{color:var(--cyan);text-shadow:0 0 20px var(--cyan-glow);}
+.logo-sub{font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);}
+.status-cluster{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.pill{display:flex;align-items:center;gap:7px;font-family:var(--font-h);font-size:11px;
+  font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:5px 14px;border-radius:100px;}
+.pill-g{background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.25);color:var(--green);}
+.pill-c{background:rgba(0,245,212,0.08);border:1px solid rgba(0,245,212,0.2);color:var(--cyan);}
+.dot{width:6px;height:6px;border-radius:50%;animation:pulse 2s infinite;}
+.dot-g{background:var(--green);box-shadow:0 0 6px var(--green);}
+.dot-c{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(1.5);}}
+
+/* NAV */
+nav.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border2);
+  border-radius:14px;padding:5px;margin-bottom:32px;width:fit-content;}
+.tab-btn{font-family:var(--font-h);font-size:13px;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;padding:10px 22px;border-radius:9px;border:none;
+  cursor:pointer;background:transparent;color:var(--muted);transition:all 0.2s;white-space:nowrap;}
+.tab-btn:hover{color:var(--text2);}
+.tab-btn.active{background:var(--cyan);color:#000;box-shadow:0 0 24px rgba(0,245,212,0.3);}
+.tab-content{display:none;}
+.tab-content.active{display:block;animation:slideUp 0.35s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* SECTION LABEL */
+.sec{font-family:var(--font-h);font-size:11px;font-weight:700;letter-spacing:0.25em;
+  text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border2);border-radius:20px;
+  padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,245,212,0.12),transparent);}
+.card-hi{border-color:rgba(0,245,212,0.2);}
+.card-r{border-color:rgba(255,61,107,0.25);background:rgba(255,61,107,0.03);}
+.card-o{border-color:rgba(255,140,66,0.25);background:rgba(255,140,66,0.03);}
+.card-y{border-color:rgba(255,209,102,0.25);background:rgba(255,209,102,0.03);}
+.card-g{border-color:rgba(6,214,160,0.25);background:rgba(6,214,160,0.03);}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+label{font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text2);}
+input,select,textarea{background:var(--surface);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:var(--font-b);font-size:14px;padding:11px 14px;
+  outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,212,0.08);}
+input::placeholder{color:var(--muted);}
+select option{background:var(--card);}
+textarea{resize:vertical;min-height:130px;line-height:1.6;}
+
+.tgl-row{display:flex;gap:6px;}
+.tgl{flex:1;padding:10px 6px;border:1px solid var(--border2);border-radius:8px;
+  background:var(--surface);color:var(--muted);font-family:var(--font-h);
+  font-size:12px;font-weight:600;letter-spacing:0.05em;cursor:pointer;text-align:center;transition:all 0.2s;}
+.tgl.on{border-color:var(--cyan);background:rgba(0,245,212,0.1);color:var(--cyan);}
+
+/* BUTTONS */
+.btn{font-family:var(--font-h);font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  font-size:13px;padding:14px 28px;border-radius:8px;border:none;cursor:pointer;
+  transition:all 0.25s;position:relative;overflow:hidden;}
+.btn-c{background:var(--cyan);color:#000;}
+.btn-c:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,245,212,0.35);}
+.btn-c:active{transform:translateY(0);}
+.btn-c.loading{background:#009e89;pointer-events:none;}
+.btn-c.loading::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+  animation:shimmer 1s infinite;}
+@keyframes shimmer{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+
+/* SCORE HERO */
+#results{display:none;}
+.score-hero{display:grid;grid-template-columns:170px 1fr;gap:32px;align-items:center;
+  padding:32px;background:linear-gradient(135deg,rgba(0,245,212,0.04),rgba(17,138,178,0.04));
+  border:1px solid rgba(0,245,212,0.15);border-radius:20px;margin-bottom:20px;
+  position:relative;overflow:hidden;}
+.score-hero::after{content:'VITALSENSE';position:absolute;right:-10px;bottom:-16px;
+  font-family:var(--font-h);font-size:90px;font-weight:700;
+  color:rgba(0,245,212,0.025);letter-spacing:0.1em;pointer-events:none;}
+.ring-wrap{position:relative;width:160px;height:160px;flex-shrink:0;margin:0 auto;}
+.ring-wrap svg{transform:rotate(-90deg);width:160px;height:160px;}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-family:var(--font-h);font-size:44px;font-weight:700;line-height:1;
+  color:var(--cyan);text-shadow:0 0 30px rgba(0,245,212,0.5);}
+.ring-denom{font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-top:2px;}
+.score-badge{display:inline-block;font-family:var(--font-h);font-size:11px;font-weight:700;
+  letter-spacing:0.15em;text-transform:uppercase;padding:5px 16px;border-radius:100px;margin-bottom:12px;}
+.score-title{font-family:var(--font-h);font-size:26px;font-weight:700;line-height:1.2;margin-bottom:8px;}
+.score-sub{font-size:14px;color:var(--text2);line-height:1.7;}
+
+/* RISK TILES */
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:20px;}
+.risk-tile{background:var(--card);border:1px solid var(--border2);border-radius:14px;
+  padding:18px;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.risk-tile:hover{transform:translateY(-2px);}
+.risk-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.rt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.rt-name{font-family:var(--font-h);font-size:13px;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.06em;color:var(--text2);}
+.rt-pct{font-family:var(--font-h);font-size:24px;font-weight:700;}
+.rt-track{height:4px;border-radius:2px;background:rgba(255,255,255,0.05);overflow:hidden;}
+.rt-fill{height:100%;border-radius:2px;width:0;transition:width 1.3s cubic-bezier(0.4,0,0.2,1);}
+
+/* RECS / EXPLAIN */
+.explain-item{padding:12px 16px;background:rgba(255,61,107,0.06);
+  border:1px solid rgba(255,61,107,0.18);border-radius:8px;font-size:13px;color:#ff9ab5;margin-bottom:8px;}
+.rec-item{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:8px;
+  font-size:13px;line-height:1.7;margin-bottom:8px;animation:slideUp 0.3s ease both;}
+.rec-ico{font-size:18px;flex-shrink:0;margin-top:1px;}
+
+/* BERT RESULTS */
+.bert-header{display:flex;align-items:center;gap:16px;padding:20px 24px;
+  background:linear-gradient(135deg,rgba(0,245,212,0.06),rgba(123,94,167,0.06));
+  border:1px solid rgba(0,245,212,0.15);border-radius:14px;margin-bottom:16px;}
+.bert-icon{width:52px;height:52px;border-radius:12px;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;
+  box-shadow:0 0 24px rgba(0,245,212,0.2);}
+.bert-title{font-family:var(--font-h);font-size:17px;font-weight:700;margin-bottom:3px;}
+.bert-sub{font-size:12px;color:var(--text2);}
+.bert-model{color:var(--cyan);font-weight:500;}
+
+.urgency-banner{border-radius:14px;padding:20px 22px;margin-bottom:16px;
+  display:flex;gap:16px;align-items:flex-start;}
+.urg-icon{font-size:38px;line-height:1;flex-shrink:0;}
+.urg-title{font-family:var(--font-h);font-size:17px;font-weight:700;margin-bottom:5px;}
+.urg-msg{font-size:13px;color:var(--text2);line-height:1.6;}
+.urg-count{margin-top:10px;font-family:var(--font-h);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;}
+
+.sig-card{border-radius:14px;padding:16px 18px;margin-bottom:10px;animation:slideUp 0.3s ease both;position:relative;overflow:hidden;}
+.sig-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.sig-cat{font-family:var(--font-h);font-size:15px;font-weight:700;}
+.sig-pri{font-family:var(--font-h);font-size:10px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;padding:3px 10px;border-radius:100px;}
+.sig-kw{font-size:12px;color:var(--text2);margin-bottom:8px;}
+.kw-chip{display:inline-block;background:var(--surface);border:1px solid var(--border2);
+  border-radius:4px;padding:2px 8px;margin:2px 3px 2px 0;font-size:11px;font-weight:500;color:var(--cyan);}
+.sig-adv{font-size:13px;color:var(--text2);line-height:1.6;}
+
+.no-sig{padding:24px;text-align:center;background:var(--surface);
+  border:1px dashed var(--border2);border-radius:14px;color:var(--muted);}
+.no-sig strong{color:var(--text2);display:block;margin-bottom:8px;font-size:15px;}
+.tip-chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.tip-chip{background:var(--card);border:1px solid var(--border2);
+  padding:4px 14px;border-radius:100px;font-size:12px;color:var(--cyan);}
+
+/* PROFILES / HISTORY */
+.user-row{display:flex;align-items:center;gap:14px;padding:14px 16px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:8px;
+  cursor:pointer;margin-bottom:8px;transition:border-color 0.2s,background 0.2s;}
+.user-row:hover{border-color:var(--cyan);background:rgba(0,245,212,0.04);}
+.u-avatar{width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-h);font-size:16px;font-weight:700;color:#000;flex-shrink:0;}
+.u-name{font-family:var(--font-h);font-size:15px;font-weight:600;}
+.u-meta{font-size:12px;color:var(--muted);}
+.htable{width:100%;border-collapse:collapse;font-size:13px;}
+.htable th{text-align:left;font-family:var(--font-h);font-size:10px;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--border2);}
+.htable td{padding:13px 14px;border-bottom:1px solid rgba(21,35,56,0.7);}
+.htable tr:hover td{background:rgba(0,245,212,0.02);}
+
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none;}
+.alert-e{background:rgba(255,61,107,0.1);border:1px solid rgba(255,61,107,0.3);color:#ff9ab5;}
+.alert-s{background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.3);color:var(--green);}
+
+/* DISCLAIMER */
+.disclaimer-box{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;
+  background:rgba(255,209,102,0.04);border:1px solid rgba(255,209,102,0.15);border-radius:8px;}
+.disc-lbl{font-family:var(--font-h);font-size:11px;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--yellow);margin-bottom:5px;}
+.disclaimer-box p{font-size:12px;color:var(--muted);line-height:1.7;}
+
+.token-guide{padding:18px 20px;background:rgba(123,94,167,0.05);
+  border:1px solid rgba(123,94,167,0.18);border-radius:14px;margin-top:20px;}
+.tg-ttl{font-family:var(--font-h);font-size:13px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:#b39ddb;margin-bottom:10px;}
+.token-guide p{font-size:13px;color:var(--text2);line-height:1.8;}
+code{background:var(--surface);border:1px solid var(--border2);padding:3px 10px;
+  border-radius:5px;font-size:12px;color:var(--cyan);display:inline-block;margin:3px 0;}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD STYLES
+═══════════════════════════════════════════════════════════ */
+
+#tab-dashboard {
+  display: none;
+  animation: slideUp 0.35s ease;
+}
+#tab-dashboard.active { display: block; }
+
+/* Dashboard Layout */
+.dash-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  min-height: 700px;
+}
+
+/* ── LEFT SIDEBAR ── */
+.dash-sidebar {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.dash-sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,245,212,0.15), transparent);
+}
+
+.dsb-header {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border2);
+}
+.dsb-title {
+  font-family: var(--font-h);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 12px;
+}
+
+/* Mode selector */
+.dsb-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dsb-mode-btn {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dsb-mode-btn.active {
+  border-color: rgba(0,245,212,0.35);
+  background: rgba(0,245,212,0.06);
+}
+.dsb-mode-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.dsb-mode-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  letter-spacing: 0.05em;
+}
+.dsb-mode-btn.active .dsb-mode-lbl {
+  color: var(--cyan);
+}
+
+/* Genetic toggle */
+.dsb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--border2);
+}
+.dsb-toggle-lbl {
+  font-size: 12px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.toggle-switch {
+  width: 36px;
+  height: 20px;
+  background: rgba(0,245,212,0.25);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: 1px solid rgba(0,245,212,0.3);
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--cyan);
+  border-radius: 50%;
+  top: 2px;
+  left: 18px;
+  box-shadow: 0 0 6px rgba(0,245,212,0.5);
+  transition: left 0.2s;
+}
+.toggle-switch.off::after { left: 2px; }
+.toggle-switch.off { background: rgba(255,255,255,0.05); border-color: var(--border2); }
+.toggle-switch.off::after { background: var(--muted); box-shadow: none; }
+
+/* Add to simulation section */
+.dsb-sim-head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border2);
+}
+.dsb-sim-title {
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 10px;
+}
+.dsb-sim-tabs {
+  display: flex;
+  gap: 4px;
+}
+.dsb-sim-tab {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: var(--font-h);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  transition: all 0.15s;
+}
+.dsb-sim-tab.active {
+  background: rgba(0,245,212,0.12);
+  color: var(--cyan);
+}
+.dsb-search {
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: var(--font-b);
+  width: 100%;
+  outline: none;
+  margin: 10px 0 6px;
+}
+.dsb-search::placeholder { color: var(--muted); }
+.dsb-search:focus { border-color: rgba(0,245,212,0.3); }
+
+.dash-lab-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 0 12px;
+}
+.dash-lab-list-wrap::-webkit-scrollbar { width: 3px; }
+.dash-lab-list-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.dlab-section { margin-bottom: 4px; }
+.dlab-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-family: var(--font-h);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  cursor: pointer;
+}
+.dlab-sec-count {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.dlab-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-left: 2px solid transparent;
+}
+.dlab-item:hover {
+  background: rgba(0,245,212,0.03);
+  border-left-color: rgba(0,245,212,0.2);
+}
+.dlab-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.dlab-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.2;
+}
+.dlab-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.dlab-dots {
+  margin-left: auto;
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+/* Reset button */
+.dsb-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border2);
+}
+.dsb-reset-btn {
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dsb-reset-btn:hover {
+  border-color: rgba(255,61,107,0.3);
+  color: #ff9ab5;
+  background: rgba(255,61,107,0.05);
+}
+
+/* ── RIGHT MAIN AREA ── */
+.dash-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top bar */
+.dash-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 12px 18px;
+}
+.dash-cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dash-cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-h);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dash-cat-btn:hover { color: var(--text2); }
+.dash-cat-btn.active {
+  border-color: rgba(0,245,212,0.4);
+  background: rgba(0,245,212,0.08);
+  color: var(--cyan);
+}
+.dash-cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dash-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dash-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-h);
+  font-size: 14px;
+  font-weight: 700;
+  color: #000;
+}
+.dash-user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.2;
+}
+.dash-user-meta {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ── STAT STRIP ── */
+.dash-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.dstat {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.dstat:hover {
+  transform: translateY(-2px);
+}
+.dstat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+}
+.dstat-val {
+  font-family: var(--font-h);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.dstat-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* Score stat */
+.dstat-score { border-color: rgba(0,245,212,0.2); }
+.dstat-score::before { background: var(--cyan); box-shadow: 0 0 8px rgba(0,245,212,0.4); }
+.dstat-score .dstat-val { color: var(--cyan); text-shadow: 0 0 15px rgba(0,245,212,0.4); }
+/* Heart */
+.dstat-heart { border-color: rgba(255,61,107,0.2); }
+.dstat-heart::before { background: #ff3d6b; box-shadow: 0 0 8px rgba(255,61,107,0.4); }
+.dstat-heart .dstat-val { color: #ff3d6b; }
+/* Diabetes */
+.dstat-diab { border-color: rgba(255,209,102,0.2); }
+.dstat-diab::before { background: #ffd166; box-shadow: 0 0 8px rgba(255,209,102,0.4); }
+.dstat-diab .dstat-val { color: #ffd166; }
+/* Hypertension */
+.dstat-hyp { border-color: rgba(17,138,178,0.2); }
+.dstat-hyp::before { background: #118ab2; box-shadow: 0 0 8px rgba(17,138,178,0.4); }
+.dstat-hyp .dstat-val { color: #118ab2; }
+/* Obesity */
+.dstat-obe { border-color: rgba(6,214,160,0.2); }
+.dstat-obe::before { background: #06d6a0; box-shadow: 0 0 8px rgba(6,214,160,0.4); }
+.dstat-obe .dstat-val { color: #06d6a0; }
+
+/* ── NODE CANVAS ── */
+.dash-node-wrap {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  min-height: 340px;
+  flex: 1;
+}
+.dash-node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border2);
+}
+.dash-node-title {
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-node-controls {
+  display: flex;
+  gap: 6px;
+}
+.dnc-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: monospace;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+.dnc-btn:hover { border-color: rgba(0,245,212,0.3); color: var(--cyan); }
+
+#dash-node-canvas {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+}
+.dnc-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.dnc-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Nodes */
+.dnode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dnode-label-sm {
+  font-size: 9px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+/* Top consequence node */
+.dnode-top {
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+}
+.dnode-box {
+  background: rgba(14,28,48,0.9);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 12px 16px;
+  width: 100%;
+  backdrop-filter: blur(4px);
+  position: relative;
+  overflow: hidden;
+}
+.dnode-icon { font-size: 18px; margin-bottom: 4px; }
+.dnode-title {
+  font-family: var(--font-h);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.dnode-factors-line { font-size: 10px; color: var(--muted); }
+.dnode-pct-ring {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dnode-pct-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-h);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Center main node */
+.dnode-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+}
+.dnode-main {
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: center;
+  width: 100%;
+}
+.dnode-main-icon { font-size: 26px; margin-bottom: 6px; }
+.dnode-main-title {
+  font-family: var(--font-h);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.dnode-risk-badge {
+  border-radius: 100px;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-family: var(--font-h);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+.dnode-main-pct {
+  font-family: var(--font-h);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.dnode-main-pct span { font-size: 16px; }
+
+/* Factor corner nodes */
+.dnode-tl { top: 18%; left: 2%; width: 160px; }
+.dnode-tr { top: 18%; right: 2%; width: 160px; }
+.dnode-bl { bottom: 8%; left: 2%; width: 160px; }
+.dnode-br { bottom: 8%; right: 2%; width: 160px; }
+
+.dnode-factor-box {
+  background: rgba(11,21,37,0.95);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 100%;
+}
+.dnode-f-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dnode-f-icon { font-size: 18px; }
+.dnode-f-name {
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.dnode-f-val {
+  font-size: 10px;
+  margin-top: 1px;
+}
+.dnode-f-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.dnode-f-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Empty state */
+.dnc-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ── TIMELINE ── */
+.dash-timeline-wrap {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.dash-timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border2);
+}
+.dash-timeline-title {
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+#dash-timeline {
+  padding: 14px 18px;
+}
+
+/* Timeline content */
+.dtl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.dtl-range {
+  font-family: var(--font-h);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.dtl-label {
+  font-size: 11px;
+  color: var(--text2);
+}
+.dtl-chart {
+  position: relative;
+  height: 80px;
+  margin-bottom: 10px;
+  background: rgba(0,245,212,0.02);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dtl-svg {
+  width: 100%;
+  height: 100%;
+}
+.dtl-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px 0;
+}
+.dtl-label-item {
+  font-size: 9px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  letter-spacing: 0.05em;
+}
+.dtl-dots {
+  display: flex;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border2);
+  flex-wrap: wrap;
+}
+.dtl-dot-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dtl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.dtl-dot-score {
+  font-family: var(--font-h);
+  font-size: 13px;
+  font-weight: 700;
+}
+.dtl-dot-level {
+  font-size: 10px;
+  color: var(--muted);
+}
+.dtl-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+/* ── DASHBOARD SCORE RING ── */
+.dash-score-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(0,245,212,0.04), rgba(17,138,178,0.04));
+  border: 1px solid rgba(0,245,212,0.12);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+.dash-score-ring-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+.dash-score-ring-wrap svg {
+  transform: rotate(-90deg);
+  width: 80px;
+  height: 80px;
+}
+.dash-score-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#dash-score-num {
+  font-family: var(--font-h);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cyan);
+}
+.dash-score-denom {
+  font-size: 9px;
+  color: var(--muted);
+}
+.dash-score-info { flex: 1; }
+.dash-score-lbl {
+  font-family: var(--font-h);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.ds-level-badge {
+  display: inline-block;
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: rgba(0,245,212,0.1);
+  border: 1px solid rgba(0,245,212,0.25);
+  color: var(--cyan);
+}
+.ds-level-badge.critical { background:rgba(255,61,107,0.15);border-color:rgba(255,61,107,0.3);color:#ff3d6b; }
+.ds-level-badge.high-risk { background:rgba(255,140,66,0.15);border-color:rgba(255,140,66,0.3);color:#ff8c42; }
+.ds-level-badge.moderate { background:rgba(255,209,102,0.12);border-color:rgba(255,209,102,0.25);color:#ffd166; }
+.ds-level-badge.good { background:rgba(0,245,212,0.1);border-color:rgba(0,245,212,0.25);color:var(--cyan); }
+.ds-level-badge.excellent { background:rgba(6,214,160,0.1);border-color:rgba(6,214,160,0.25);color:#06d6a0; }
+
+/* Profile selector in dashboard */
+.dash-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.dash-profile-row select {
+  flex: 1;
+  max-width: 280px;
+}
+.dash-profile-row label {
+  white-space: nowrap;
+}
+
+@media(max-width:900px) {
+  .dash-layout { grid-template-columns: 1fr; }
+  .dash-sidebar { max-height: 300px; }
+  .dash-stat-strip { grid-template-columns: repeat(3,1fr); }
+  .dnode-tl,.dnode-tr,.dnode-bl,.dnode-br { display:none; }
+}
+
+@media(max-width:680px){
+  .score-hero{grid-template-columns:1fr;text-align:center;}
+  .risk-grid{grid-template-columns:1fr 1fr;}
+  nav.tabs{overflow-x:auto;width:100%;}
+  .dash-stat-strip{grid-template-columns:1fr 1fr;}
+}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo"><span class="vs">VITAL</span>SENSE</div>
+      <div class="logo-sub">AI Health Risk Intelligence · v3.0</div>
+    </div>
+    <div class="status-cluster">
+      <div class="pill pill-g"><div class="dot dot-g"></div>Engine Online</div>
+      <div class="pill pill-c"><div class="dot dot-c"></div>ClinicalBERT Ready</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span id="header-user" style="font-size:11px;color:var(--text2);letter-spacing:0.05em;"></span>
+        <button onclick="doSignout()" style="font-family:var(--font-h);font-size:11px;font-weight:700;
+          letter-spacing:0.1em;text-transform:uppercase;padding:5px 12px;border-radius:6px;
+          border:1px solid rgba(255,61,107,0.3);background:rgba(255,61,107,0.08);
+          color:#ff9ab5;cursor:pointer;transition:all 0.2s;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="goTab('analyze',this)">⚡ Analyze</button>
+  <button class="tab-btn" onclick="goTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="goTab('symptoms',this)">🧠 AI Symptoms</button>
+  <button class="tab-btn" onclick="goTab('profile',this)">👤 Profiles</button>
+  <button class="tab-btn" onclick="goTab('history',this)">📈 History</button>
+</nav>
+
+<!-- ── ANALYZE TAB ── -->
+<div id="tab-analyze" class="tab-content active">
+  <div class="card card-hi">
+    <div class="sec">01 — Identity</div>
+    <div class="form-grid">
+      <div class="fg"><label>Full Name</label><input id="name" placeholder="e.g. Alex Mercer"/></div>
+      <div class="fg"><label>Age</label><input id="age" type="number" placeholder="35" min="10" max="110"/></div>
+      <div class="fg"><label>Gender</label><select id="gender">
+        <option value="male">Male</option><option value="female">Female</option><option value="other">Other</option>
+      </select></div>
+      <div class="fg"><label>Load Existing Profile</label>
+        <select id="existing_user"><option value="">— New Session —</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">02 — Vital Signs</div>
+    <div class="form-grid">
+      <div class="fg"><label>BMI</label><input id="bmi" type="number" placeholder="24.5" step="0.1"/></div>
+      <div class="fg"><label>Systolic BP (mmHg)</label><input id="systolic_bp" type="number" placeholder="120"/></div>
+      <div class="fg"><label>Diastolic BP (mmHg)</label><input id="diastolic_bp" type="number" placeholder="80"/></div>
+      <div class="fg"><label>Fasting Glucose (mg/dL)</label><input id="fasting_glucose" type="number" placeholder="90"/></div>
+      <div class="fg"><label>Cholesterol (mg/dL)</label><input id="cholesterol" type="number" placeholder="180"/></div>
+      <div class="fg"><label>Sleep Hours / Night</label><input id="sleep_hours" type="number" placeholder="7" step="0.5"/></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">03 — Lifestyle</div>
+    <div class="form-grid">
+      <div class="fg"><label>Activity Level</label><select id="activity_level">
+        <option value="1">Sedentary</option><option value="2">Light (1–2x/week)</option>
+        <option value="3" selected>Moderate (3–4x/week)</option>
+        <option value="4">Active (5–6x/week)</option><option value="5">Athlete</option>
+      </select></div>
+      <div class="fg"><label>Smoker?</label>
+        <div class="tgl-row">
+          <div class="tgl on" onclick="setTgl('smoker',0,this)">No</div>
+          <div class="tgl" onclick="setTgl('smoker',1,this)">Yes</div>
+        </div>
+        <input type="hidden" id="smoker" value="0"/>
+      </div>
+      <div class="fg"><label>Family History of Disease?</label>
+        <div class="tgl-row">
+          <div class="tgl on" onclick="setTgl('family_history',0,this)">No</div>
+          <div class="tgl" onclick="setTgl('family_history',1,this)">Yes</div>
+        </div>
+        <input type="hidden" id="family_history" value="0"/>
+      </div>
+    </div>
+  </div>
+
+  <div id="alert-analyze" class="alert alert-e"></div>
+  <button class="btn btn-c" id="analyzeBtn" onclick="runAnalysis()" style="width:100%;font-size:14px;padding:16px;">
+    ⚡ &nbsp; RUN AI HEALTH ANALYSIS
+  </button>
+
+  <div id="results" style="margin-top:28px;">
+    <div class="score-hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="10"/>
+          <circle id="score-arc" cx="80" cy="80" r="66" fill="none" stroke="var(--cyan)"
+            stroke-width="10" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="414.69"
+            style="transition:stroke-dashoffset 1.6s cubic-bezier(0.4,0,0.2,1),stroke 0.5s;
+                   filter:drop-shadow(0 0 12px rgba(0,245,212,0.5))"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-num" id="s-num">0</div>
+          <div class="ring-denom">/ 100</div>
+        </div>
+      </div>
+      <div>
+        <div id="s-badge" class="score-badge"></div>
+        <div class="score-title" id="s-title"></div>
+        <div class="score-sub" id="s-sub"></div>
+      </div>
+    </div>
+    <div class="sec">Risk Breakdown</div>
+    <div class="risk-grid" id="risk-grid"></div>
+    <div id="explain-wrap" style="display:none;margin-bottom:20px;">
+      <div class="sec">⚠ Elevated Factors</div>
+      <div id="explain-list"></div>
+    </div>
+    <div class="sec">Personalized Recommendations</div>
+    <div id="rec-list"></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:20px;line-height:1.7;">
+      ⚕ For informational purposes only. Not a substitute for professional medical advice.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ── DASHBOARD TAB ──
+══════════════════════════════════════════════ -->
+<div id="tab-dashboard" class="tab-content">
+
+  <!-- Profile selector -->
+  <div class="dash-profile-row">
+    <div class="fg">
+      <label>Active Profile</label>
+      <select id="dash-user-select" onchange="onDashUserChange()" style="max-width:280px;">
+        <option value="">— Select Profile —</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Stat strip -->
+  <div class="dash-stat-strip">
+    <div class="dstat dstat-score">
+      <div class="dstat-val" id="ds-score">—</div>
+      <div class="dstat-lbl">Health Score</div>
+    </div>
+    <div class="dstat dstat-heart">
+      <div class="dstat-val" id="ds-heart">—%</div>
+      <div class="dstat-lbl">Heart Risk</div>
+    </div>
+    <div class="dstat dstat-diab">
+      <div class="dstat-val" id="ds-diabetes">—%</div>
+      <div class="dstat-lbl">Diabetes Risk</div>
+    </div>
+    <div class="dstat dstat-hyp">
+      <div class="dstat-val" id="ds-hypertension">—%</div>
+      <div class="dstat-lbl">Hypertension</div>
+    </div>
+    <div class="dstat dstat-obe">
+      <div class="dstat-val" id="ds-obesity">—%</div>
+      <div class="dstat-lbl">Obesity Risk</div>
+    </div>
+  </div>
+
+  <!-- Main layout: sidebar + right -->
+  <div class="dash-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="dash-sidebar">
+
+      <!-- AI Mode section -->
+      <div class="dsb-header">
+        <div class="dsb-title">AI Diagnostic Settings</div>
+        <div class="dsb-modes">
+          <div class="dsb-mode-btn active" onclick="this.parentElement.querySelectorAll('.dsb-mode-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+            <div class="dsb-mode-icon">🧠</div>
+            <div class="dsb-mode-lbl">Forecast</div>
+          </div>
+          <div class="dsb-mode-btn" onclick="this.parentElement.querySelectorAll('.dsb-mode-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+            <div class="dsb-mode-icon">🔍</div>
+            <div class="dsb-mode-lbl">Current Analysis</div>
+          </div>
+        </div>
+
+        <!-- Score ring in sidebar -->
+        <div class="dash-score-section">
+          <div class="dash-score-ring-wrap">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="29" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="6"/>
+              <circle id="dash-arc" cx="40" cy="40" r="29" fill="none" stroke="var(--cyan)"
+                stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="182.21" stroke-dashoffset="182.21"
+                style="transition:stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1),stroke 0.5s;
+                       filter:drop-shadow(0 0 6px rgba(0,245,212,0.4))"/>
+            </svg>
+            <div class="dash-score-ring-text">
+              <div id="dash-score-num">—</div>
+              <div class="dash-score-denom">/ 100</div>
+            </div>
+          </div>
+          <div class="dash-score-info">
+            <div class="dash-score-lbl">Overall Score</div>
+            <div id="ds-level" class="ds-level-badge">No Data</div>
+          </div>
+        </div>
+
+        <div class="dsb-toggle-row">
+          <span class="dsb-toggle-lbl">🧬 Include genetic factors</span>
+          <div class="toggle-switch" id="genetic-toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+      </div>
+
+      <!-- Simulation section -->
+      <div class="dsb-sim-head">
+        <div class="dsb-sim-title">Add to simulation</div>
+        <div class="dsb-sim-tabs">
+          <button class="dsb-sim-tab active" onclick="document.querySelectorAll('.dsb-sim-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Lab tests</button>
+          <button class="dsb-sim-tab" onclick="document.querySelectorAll('.dsb-sim-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Medications</button>
+          <button class="dsb-sim-tab" onclick="document.querySelectorAll('.dsb-sim-tab').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Allergies</button>
+        </div>
+        <input class="dsb-search" placeholder="🔍 Search..." type="text"/>
+      </div>
+
+      <!-- Lab list -->
+      <div class="dash-lab-list-wrap">
+        <div id="dash-lab-list"></div>
+      </div>
+
+      <!-- Footer reset -->
+      <div class="dsb-footer">
+        <button class="dsb-reset-btn" onclick="document.getElementById('dash-user-select').value='';DS.history=[];renderDashNodes(null);renderDashTimeline([]);updateDashStats(null)">
+          ↺ &nbsp; Reset Simulation
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT MAIN -->
+    <div class="dash-main">
+
+      <!-- Category filter bar -->
+      <div class="dash-topbar">
+        <div class="dash-cats">
+          <button class="dash-cat-btn active" onclick="setDashCategory('all',this)">
+            <div class="dash-cat-dot" style="background:var(--cyan)"></div> All Systems
+          </button>
+          <button class="dash-cat-btn" onclick="setDashCategory('Cardiovascular',this)">
+            <div class="dash-cat-dot" style="background:#ff3d6b"></div> Cardiovascular
+          </button>
+          <button class="dash-cat-btn" onclick="setDashCategory('Endocrine',this)">
+            <div class="dash-cat-dot" style="background:#ffd166"></div> Endocrine
+          </button>
+          <button class="dash-cat-btn" onclick="setDashCategory('Metabolic',this)">
+            <div class="dash-cat-dot" style="background:#06d6a0"></div> Metabolic
+          </button>
+          <button class="dash-cat-btn" onclick="setDashCategory('Neurological',this)">
+            <div class="dash-cat-dot" style="background:#7b5ea7"></div> Neurological
+          </button>
+        </div>
+        <div class="dash-user-profile" id="dash-profile-chip">
+          <div class="dash-user-avatar" id="dash-avatar-ltr">?</div>
+          <div>
+            <div class="dash-user-name" id="dash-display-name">No Profile</div>
+            <div class="dash-user-meta" id="dash-display-meta">Select a profile above</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk node canvas -->
+      <div class="dash-node-wrap">
+        <div class="dash-node-header">
+          <div class="dash-node-title">
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px rgba(0,245,212,0.6);display:inline-block;animation:pulse 2s infinite"></span>
+            Risk Topology Map
+          </div>
+          <div class="dash-node-controls">
+            <div class="dnc-btn" title="Zoom In">+</div>
+            <div class="dnc-btn" title="Zoom Out">−</div>
+          </div>
+        </div>
+        <div id="dash-node-canvas">
+          <div class="dnc-empty">
+            <div style="font-size:48px;margin-bottom:12px;">🔬</div>
+            <div style="font-family:var(--font-h);font-size:15px;color:var(--text2);letter-spacing:0.1em;">SELECT A PROFILE TO VISUALIZE RISK</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Run an analysis first, then view the risk map here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="dash-timeline-wrap">
+        <div class="dash-timeline-header">
+          <div class="dash-timeline-title">📉 Health Score Timeline</div>
+          <div style="font-size:11px;color:var(--muted);">Forecast range shown</div>
+        </div>
+        <div id="dash-timeline">
+          <div class="dtl-empty">No data — select a profile with analysis history</div>
+        </div>
+      </div>
+
+    </div><!-- end dash-main -->
+  </div><!-- end dash-layout -->
+</div>
+<!-- ── END DASHBOARD TAB ── -->
+
+<!-- ── SYMPTOMS TAB ── -->
+<div id="tab-symptoms" class="tab-content">
+  <div class="card card-hi">
+    <div class="sec">🧠 ClinicalBERT Symptom Analyzer</div>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.7;">
+      Describe your symptoms in plain everyday language.
+      Powered by <strong style="color:var(--cyan)">Bio_ClinicalBERT</strong> trained on 2M+ MIMIC-III clinical notes.
+      <strong style="color:var(--green)">Works without an API token.</strong>
+    </p>
+    <div class="fg" style="margin-bottom:16px;max-width:360px;">
+      <label>Profile (optional)</label>
+      <select id="sym-user"><option value="">— Anonymous —</option></select>
+    </div>
+    <div class="fg" style="margin-bottom:20px;">
+      <label>Describe Your Symptoms In Detail</label>
+      <textarea id="sym-input" placeholder="e.g. Severe chest pain radiating to my left arm, shortness of breath, sweating heavily, feeling dizzy..."></textarea>
+    </div>
+    <div id="alert-symptoms" class="alert alert-e"></div>
+    <button class="btn btn-c" id="symBtn" onclick="runSymptomAnalysis()" style="min-width:320px;">
+      🧠 &nbsp; ANALYZE WITH CLINICALBERT
+    </button>
+  </div>
+
+  <div id="sym-results" style="display:none;">
+    <div class="bert-header">
+      <div class="bert-icon">🤖</div>
+      <div>
+        <div class="bert-title">Bio_ClinicalBERT Analysis Complete</div>
+        <div class="bert-sub">Model: <span class="bert-model">emilyalsentzer/Bio_ClinicalBERT</span> · MIMIC-III ICU clinical notes</div>
+      </div>
+    </div>
+    <div id="urgency-banner" class="urgency-banner"></div>
+    <div class="sec">🔍 Detected Clinical Signals</div>
+    <div id="signals-wrap"></div>
+    <div class="disclaimer-box">
+      <div style="font-size:22px;">⚕️</div>
+      <div><div class="disc-lbl">Medical Disclaimer</div><p id="disc-text"></p></div>
+    </div>
+  </div>
+
+  <div class="token-guide">
+    <div class="tg-ttl">🔑 Optional — HuggingFace API Token</div>
+    <p>Symptom analysis works <strong style="color:var(--text)">without a token</strong>. To also enable HF API enrichment:<br>
+    Get a free token at <strong style="color:var(--text)">huggingface.co → Settings → Access Tokens</strong><br>
+    Then before running Flask: <code>set HF_TOKEN=hf_your_token_here</code></p>
+  </div>
+</div>
+
+<!-- ── PROFILES TAB ── -->
+<div id="tab-profile" class="tab-content">
+  <div class="card card-hi">
+    <div class="sec">Create New Profile</div>
+    <div class="form-grid">
+      <div class="fg"><label>Full Name</label><input id="p-name" placeholder="e.g. Jordan Lee"/></div>
+      <div class="fg"><label>Age</label><input id="p-age" type="number" placeholder="28"/></div>
+      <div class="fg"><label>Gender</label><select id="p-gender">
+        <option value="male">Male</option><option value="female">Female</option><option value="other">Other</option>
+      </select></div>
+    </div>
+    <div id="alert-profile" class="alert"></div>
+    <button class="btn btn-c" onclick="createProfile()" style="min-width:240px;">+ &nbsp; Create Profile</button>
+  </div>
+  <div class="card">
+    <div class="sec">Existing Profiles</div>
+    <div id="user-list"><p style="color:var(--muted);font-size:14px;">No profiles yet.</p></div>
+  </div>
+</div>
+
+<!-- ── HISTORY TAB ── -->
+<div id="tab-history" class="tab-content">
+  <div class="card card-hi">
+    <div class="sec">Select Profile</div>
+    <select id="hist-user" onchange="loadHistory()" style="max-width:320px;">
+      <option value="">— Choose Profile —</option>
+    </select>
+  </div>
+  <div class="card" id="hist-card" style="display:none;">
+    <div class="sec">Past Analyses</div>
+    <div style="overflow-x:auto;">
+      <table class="htable">
+        <thead><tr>
+          <th>Date</th><th>Score</th><th>Heart</th><th>Diabetes</th><th>BP</th><th>Obesity</th><th>Level</th>
+        </tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="script.js"></script>
+<script src="dashboard.js"></script>
+<script>
+// Patch goTab to also load dashboard
+const _goTab = goTab;
+goTab = function(name, btn) {
+  _goTab(name, btn);
+  if (name === 'dashboard') loadDashboard();
+};
+// Also update dash profile chip when user changes
+const _onDashUserChange = onDashUserChange;
+onDashUserChange = async function() {
+  await _onDashUserChange();
+  const sel = document.getElementById('dash-user-select');
+  const name = sel.options[sel.selectedIndex]?.text || 'No Profile';
+  const displayName = document.getElementById('dash-display-name');
+  const displayMeta = document.getElementById('dash-display-meta');
+  const avatarLtr = document.getElementById('dash-avatar-ltr');
+  if (sel.value && displayName) {
+    displayName.textContent = name;
+    displayMeta.textContent = 'Profile active';
+    if (avatarLtr) avatarLtr.textContent = name[0]?.toUpperCase() || '?';
+  } else {
+    if (displayName) displayName.textContent = 'No Profile';
+    if (displayMeta) displayMeta.textContent = 'Select a profile above';
+    if (avatarLtr) avatarLtr.textContent = '?';
+  }
+};
+</script>
+</body>
+</html>
